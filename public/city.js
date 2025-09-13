@@ -23,8 +23,14 @@ class city {
 						trees.push([this.psuedoRandomValue(), this.psuedoRandomValue()]);
 					}
 					this.lots[x].push(new lot(x, y, "park", trees));
+				} else if (this.psuedoRandomValue() > 0.8) {
+					if (this.psuedoRandomValue() > 0.9) {
+						this.lots[x].push(new lot(x, y, "building", this.psuedoRandomValue()));
+					} else {
+						this.lots[x].push(new lot(x, y, "building", this.psuedoRandomValue() / 4));
+					}
 				} else {
-					this.lots[x].push(new lot(x, y, "building", this.psuedoRandomValue()));
+					this.lots[x].push(new lot(x, y, "empty", null));
 				}
 			}
 		}
