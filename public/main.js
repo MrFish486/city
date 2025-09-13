@@ -1,0 +1,75 @@
+import * as three from 'three';
+
+const scene = new three.Scene();
+const camera = new three.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+camera.position.set(0,-100,10);
+camera.lookAt(0,0,0);
+
+const renderer = new three.WebGLRenderer();
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+var dl = new three.DirectionalLight(0xffffff, 10);
+dl.position.set(0,0,1);
+scene.add(dl);
+
+const seed = Math.random();
+console.log(`seed=${seed}`);
+const main = new city(seed, 100);
+main.generate();
+const materials = {
+	grey : new three.MeshStandardMaterial({color: 0x707070, roughness: 0.2}),
+	grass : new three.MeshBasicMaterial({map: new three.TextureLoader().load("/textures/grass.jpg")}),
+	building_side : new three.MeshBasicMaterial({map: new three.TextureLoader().load("/textures/building_side.jpg")}),
+	building_top : new three.MeshBasicMaterial({map: new three.TextureLoader().load("/textures/building_top.jpg")}),
+	asphalt : new three.MeshBasicMaterial({map: new three.TextureLoader().load("/textures/asphalt.jpg", e => [e.repeat.set(main.size, main.size), e.wrapS = three.RepeatWrapping, e.wrapT = three.RepeatWrapping])})
+}
+
+var movementDelta = [0, 0];
+var mouseDown = false;
+
+renderer.setAnimationLoop(() => {
+	if (movementDelta[0] != 0 || movementDelta[1] != 0) {
+		//camera.position.x += movementDelta[0] / 100;
+		camera.position.z += movementDelta[1] / 100;
+		camera.lookAt(0,0,0);
+		renderer.render(scene, camera);
+		movementDelta = [0, 0];
+	}
+});
+
+
+/*var mat = new three.MeshStandardMaterial({color: 0x331212, roughness: 0.6, metalness: 0.1});
+var shape = new three.Mesh(
+	new three.SphereGeometry(3, 10, 10),
+	mat
+);
+
+scene.add(shape);*/
+
+var ground = new three.PlaneGeometry(main.size, main.size);
+
+scene.add(new three.Mesh(
+	new three.PlaneGeometry(main.size, main.size),
+	materials.asphalt
+));
+
+document.onclick = async () => {
+	document.body.requestPointerLock();
+}
+document.onmousemove = e => {
+	if (mouseDown) {
+		movementDelta = [e.movementX, e.movementY];
+	}
+}
+
+document.onmousedown = () => {
+	mouseDown = true;
+}
+
+document.onmouseup = () => {
+	mouseDown = false;
+}
+
+renderer.render(scene, camera);
