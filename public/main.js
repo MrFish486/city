@@ -33,7 +33,7 @@ renderer.setAnimationLoop(() => {
 	if (movementDelta[0] != 0 || movementDelta[1] != 0) {
 		//camera.position.x += movementDelta[0] / 100;
 		camera.position.z += movementDelta[1] / 100;
-		camera.lookAt(0,0,0);
+		camera.lookAt(0,0,0); 
 		renderer.render(scene, camera);
 		movementDelta = [0, 0];
 	}
@@ -51,9 +51,31 @@ scene.add(shape);*/
 var ground = new three.PlaneGeometry(main.size, main.size);
 
 scene.add(new three.Mesh(
-	new three.PlaneGeometry(main.size, main.size),
+	new three.PlaneGeometry(main.size + 1, main.size + 1),
 	materials.asphalt
 ));
+
+console.log(main);
+
+for (let x = 0; x < main.size; x ++) {
+	for (let y = 0; y < main.size; y ++) {
+		if (main.lots[x][y].type == "park") {
+			let box = new three.Mesh(
+				new three.BoxGeometry(0.8, 0.8, 0.5),
+				materials.grass
+			);
+			scene.add(box);
+			box.position.set(x - main.size / 2, y - main.size / 2, 0);
+		} else if (main.lots[x][y].type == "building") {
+			let box = new three.Mesh(
+				new three.BoxGeometry(0.8, 0.8, main.lots[x][y].content * 4),
+				[materials.building_side, materials.building_side, materials.building_side, materials.building_side, materials.building_top, materials.building_top]
+			);
+			scene.add(box);
+			box.position.set(x - main.size / 2, y - main.size / 2, 0);
+		}
+	}
+}
 
 document.onclick = async () => {
 	document.body.requestPointerLock();
