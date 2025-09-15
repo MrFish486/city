@@ -51,24 +51,48 @@ class city extends graph {
 		this.__seed = seed;
 	}
 	generate (depth, detail, scale) {
+		this.depth  = depth;
+		this.detail = detail;
+		this.scale  = scale;
 		// We will start with generating nodes for the edges of the main road to go on.
 		this.nodes.push(new node(this.psuedoRandomValue() * scale, this.psuedoRandomValue() * scale));
 		for (let i = 0; i < detail; i ++) {
-			this.nodes.push(new node(this.psuedoRandomValue() * scale, this.psuedoRandomValue() * scale));
-			this.edges.push(new edge(this.nodes[i], this.nodes[i + 1]));
+			if (this.psuedoRandomValue() > 0.95) {
+				if (this.psuedoRandomValue() > 0.5) {
+					this.nodes.push(new node(this.nodes[i].x + this.psuedoRandomValue() * scale, this.nodes[i].y));
+				} else {
+					this.nodes.push(new node(this.nodes[i].x, this.nodes[i].y + this.psuedoRandomValue() * scale / depth / detail));
+				}
+				this.edges.push(new edge(this.nodes[i], this.nodes[i + 1]));
+			} else {
+				this.nodes.push(new node(this.nodes[i].x + this.psuedoRandomValue() * scale / depth / detail, this.nodes[i].y + this.psuedoRandomValue() * scale / depth / detail));
+				this.edges.push(new edge(this.nodes[i], this.nodes[i + 1]));
+			}
 		}
 		for (let l = 0; l < depth; l ++) {
 			for (let i = 0; i < this.nodes.length; i += 2) {
-				let new_node = new node(this.psuedoRandomValue() * scale, this.psuedoRandomValue() * scale);
-				this.edges.push(new edge(this.nodes[i], new_node));
-				this.nodes.push(new_node);
+				let new_node;
+				if (this.psuedoRandomValue() > 0.95) {
+					if (this.psuedoRandomValue() > 0.5) {
+						new_node = new node(this.nodes[i].x + this.psuedoRandomValue() * scale, this.nodes[i].y);
+					} else {
+						new_node = new node(this.nodes[i].x, this.nodes[i].y + this.psuedoRandomValue() * scale);
+					}
+					this.edges.push(new edge(this.nodes[i], new_node));
+					this.nodes.push(new_node);
+				} else {
+					new_node = new node(this.nodes[i].x + this.psuedoRandomValue() * scale, this.nodes[i].y + this.psuedoRandomValue() * scale);
+					this.edges.push(new edge(this.nodes[i], new_node));
+					this.nodes.push(new_node);
+					
+				}
 			}
 		}
 	}
 	psuedoRandomValue () {
 		this.__seed = 0 || this.__seed;
 		let n = Math.sin(this.__seed ++) * 1e4;
-		return n - Math.floor(n);
+		return (n - Math.floor(n)) - 0.5;
 	}
 }
 
