@@ -15,8 +15,8 @@ scene.add(dl);
 
 const seed = Math.random();
 console.log(`seed=${seed}`);
-const main = new city(seed, 20);
-main.generate();
+const main = new city(seed);
+main.generate(3, 3, 3);
 camera.position.set(0,-1 * main.size,10);
 var lt = n => {
 	let q = new three.TextureLoader().load(n);
@@ -58,7 +58,7 @@ scene.add(shape);*/
 var ground = new three.PlaneGeometry(main.size, main.size);
 
 scene.add(new three.Mesh(
-	new three.PlaneGeometry(main.size + 1, main.size + 1),
+	new three.PlaneGeometry(main.size, main.size),
 	materials.asphalt
 ));
 

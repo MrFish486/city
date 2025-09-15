@@ -1,43 +1,73 @@
-class lot {
-	constructor (x, y, type, property) {
+class node {
+	constructor (x, y) {
 		this.x = x;
 		this.y = y;
-		this.type = type;
-		this.property = property;
 	}
 }
-class city {
-	constructor (seed, size) {
-		this.__seed = seed;
-		this.size = size;
-		// City is square. city.lots is a 2d array of lots, which can be parks or buildings or etc In the rendering, there will be roads below everything, and buildings and sidewalks will be raised above that, hence the curb.
-		this.lots = [];
+
+class edge {
+	constructor (node0, node1) {
+		this.nodes = [node0, node1];
 	}
-	generate () {
-		for (let x = 0; x < this.size; x ++) {
-			this.lots.push([]);
-			for (let y = 0; y < this.size; y ++) {
-				if (this.psuedoRandomValue() > 0.8) {
-					let trees = [];
-					for (let j = 0; j < 10; j ++) {
-						trees.push([this.psuedoRandomValue(), this.psuedoRandomValue()]);
+}
+
+class graph {
+	constuctor (nodes, edges) {
+		this.nodes = nodes;
+		this.edges = edges;
+	}
+	merge (threshold) {
+		let d = (x1, y1, x2, y2) => Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
+		for (let i = 0; i < this.nodes.length; i ++) {
+			for (let e = 0; e < this.nodes.length; e ++) {
+				if (d(this.nodes[i].point1, this.nodes[i].point2, this.nodes[e].point1, this.nodes[e].point2) >= threshold) {
+					let new_node = new node((this.nodes[i].x + this.nodes[e].x) / 2, (this.nodes[i].y + this.nodes[e].y) / 2);
+					for (let q = 0; q < this.edges.length; q ++) {
+						if ((this.edges[q].nodes[0] == this.nodes[i] && this.edges[q].nodes[1] == this.nodes[e]) || (this.edges[1] == this.nodes[i] && this.edges[q].nodes[0] == this.nodes[e])) {
+							this.edges.splice(q, 1);
+							q --;
+						}
 					}
-					this.lots[x].push(new lot(x, y, "park", trees));
-				} else if (this.psuedoRandomValue() > 0.8) {
-					if (this.psuedoRandomValue() > 0.9) {
-						this.lots[x].push(new lot(x, y, "building", this.psuedoRandomValue()));
-					} else {
-						this.lots[x].push(new lot(x, y, "building", this.psuedoRandomValue() / 4));
+					for (let q = 0; q < this.edges.length; q ++) {
+						if (this.edges[q].nodes[0] == this.nodes[i] || this.edges[q].nodes[0] == this.nodes[e]) {
+							this.edges[q].nodes[0] = new_node;
+						}
+						if (this.edges[q].nodes[1] == this.nodes[i] || this.edges[q].nodes[1] == this.nodes[e]) {
+							this.edges[q].nodes[1] = new_node;
+						}
 					}
-				} else {
-					this.lots[x].push(new lot(x, y, "empty", null));
+					this.nodes.push(new node);
 				}
 			}
 		}
 	}
+}
+
+class city extends graph {
+	constructor (seed) {
+		super([], []);
+		this.nodes = [];
+		this.edges = [];
+		this.__seed = seed;
+	}
+	generate (depth, detail, scale) {
+		// We will start with generating nodes for the edges of the main road to go on.
+		this.nodes.push(new node(this.psuedoRandomValue() * scale, this.psuedoRandomValue() * scale));
+		for (let i = 0; i < detail; i ++) {
+			this.nodes.push(new node(this.psuedoRandomValue() * scale, this.psuedoRandomValue() * scale));
+			this.edges.push(new edge(this.nodes[i], this.nodes[i + 1]));
+		}
+		for (let l = 0; l < depth; l ++) {
+			for (let i = 0; i < this.nodes.length; i += 2) {
+				let new_node = new node(this.psuedoRandomValue() * scale, this.psuedoRandomValue() * scale);
+				this.edges.push(new edge(this.nodes[i], new_node));
+				this.nodes.push(new_node);
+			}
+		}
+	}
 	psuedoRandomValue () {
-		this.__seed = 0 | this.__seed;
-		let n = Math.sin(this.__seed++) * 10000;
+		this.__seed = 0 || this.__seed;
+		let n = Math.sin(this.__seed ++) * 1e4;
 		return n - Math.floor(n);
 	}
 }
