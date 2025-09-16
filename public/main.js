@@ -1,10 +1,11 @@
 import * as three from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const scene = new three.Scene();
 const camera = new three.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
 
 
-const renderer = new three.WebGLRenderer();
+const renderer = new three.WebGLRenderer({preserveDrawingBuffer : true});
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
@@ -12,16 +13,20 @@ var dl = new three.DirectionalLight(0xffffff, 10);
 dl.position.set(0,0,1);
 scene.add(dl);
 
+var w = 0.1;
+
 const seed = Math.random();
 console.log(`seed=${seed}`);
 const main = new city(seed);
-main.generate(2, 3, 20);
+main.generate(4, 1, 20);
+main.addBuildings();
 main.merge(200);
 camera.position.set(0, -main.scale / 2, 20);
 camera.lookAt(0,0,0);
 var lt = n => {
 	let q = new three.TextureLoader().load(n);
 	q.colorspace = three.SRGBColorSpace
+	q.side = three.FrontSide;
 	return q;
 }
 const materials = {
@@ -29,24 +34,26 @@ const materials = {
 	grass : new three.MeshBasicMaterial({map: new three.TextureLoader().load("/textures/grass.jpg")}),
 	building_side : new three.MeshBasicMaterial({map: lt("/textures/building_side.jpg")}),
 	building_top : new three.MeshBasicMaterial({map: lt("/textures/building_top.jpg")}),
-	asphalt : new three.MeshBasicMaterial({map: new three.TextureLoader().load("/textures/asphalt.jpg", e => [e.repeat.set(main.scale, main.scale), e.wrapS = three.RepeatWrapping, e.wrapT = three.RepeatWrapping])}),
-	skybox_top : new three.MeshBasicMaterial({map: lt("/textures/skybox_top.jpg")}),
+	asphalt : new three.MeshBasicMaterial({map: new three.TextureLoader().load("/textures/asphalt.jpg", e => [e.repeat.set(w, w), e.wrapS = three.RepeatWrapping, e.wrapT = three.RepeatWrapping])}),
+	skyboxtop : new three.MeshBasicMaterial({map: lt("/textures/skybox_top.jpg")}),
 	skybox_side : new three.MeshBasicMaterial({map: lt("/textures/skybox_side.jpg")})
 }
 
 materials.building = [materials.building_side, materials.building_side, materials.building_side, materials.building_side, materials.building_top, materials.building_top];
 
-var movementDelta = [0, 0];
-var mouseDown = false;
-var w = 0.1;
+//var movementDelta = [0, 0];
+//var mouseDown = false;
+
+const c = new OrbitControls(camera, renderer.domElement);
 
 renderer.setAnimationLoop(() => {
-	if (movementDelta[0] != 0 || movementDelta[1] != 0) {
+	/*if (movementDelta[0] != 0 || movementDelta[1] != 0) {
 		//camera.position.x += movementDelta[0] / 100;
 		camera.position.z += movementDelta[1] / 100;
 		camera.lookAt(0,0,0); 
 		movementDelta = [0, 0];
-	}
+	}*/
+	c.update();
 	renderer.render(scene, camera);
 });
 
@@ -88,8 +95,8 @@ for (let i = 0; i < main.edges.length; i ++) {
 		geom,
 		materials.asphalt
 	)
-	mesh.scale.z = 0.001;
-	mesh.position.z = 0.1;
+	mesh.scale.z = 0;
+	mesh.position.z = 0.001;
 	scene.add(mesh);
 }
 
@@ -97,14 +104,21 @@ for (let i = 0; i < main.nodes.length; i ++) {
 	let g = new three.Mesh (
 		new three.CircleGeometry(w, 32),
 		materials.asphalt
-	)
-	scene.add(
-		g
 	);
-	g.position.set(main.nodes[i].x - main.scale / 2, main.nodes[i].y - main.scale / 2, 0.1);
+	scene.add(g);
+	g.position.set(main.nodes[i].x - main.scale / 2, main.nodes[i].y - main.scale / 2, 0.001);
 }
 
-document.onclick = async () => {
+for (let i = 0; i < main.buildings.length; i ++) {
+	let g = new three.Mesh (
+		new three.BoxGeometry(main.buildings[i].width || w * 2, main.buildings[i].depth || w * 2, main.buildings[i].height || w * 2),
+		materials.building
+	);
+	scene.add(g);
+	g.position.set(main.buildings[i].x - main.scale / 2, main.buildings[i].y - main.scale / 2, main.buildings[i].height / 2 || w);
+}
+
+/*document.onclick = async () => {
 	document.body.requestPointerLock();
 }
 document.onmousemove = e => {
@@ -119,13 +133,12 @@ document.onmousedown = () => {
 
 document.onmouseup = () => {
 	mouseDown = false;
-}
+}*/
 
 document.onkeydown = e => {
-	if (e.keyCode == 38) {
-		movementDelta[1] = 50;
-	} else if (e.keyCode == 40) {
-		movementDelta[1] = -50;
+	if (e.keyCode == 83) {
+		console.log(renderer.domElement);
+		window.open(document.all[9].toDataUrl("image/png"));
 	}
 }
 

@@ -11,6 +11,16 @@ class edge {
 	}
 }
 
+class building {
+	constructor (height, x, y, width, depth) {
+		this.height = height;
+		this.x      = x;
+		this.y      = y;
+		this.width  = width;
+		this.depth  = depth;
+	}
+}
+
 class graph {
 	constuctor (nodes, edges) {
 		this.nodes = nodes;
@@ -48,14 +58,16 @@ class city extends graph {
 		super([], []);
 		this.nodes = [];
 		this.edges = [];
+		this.buildings = [];
 		this.__seed = seed;
+		this.__grid = false;
 	}
 	generate (depth, detail, scale) {
 		this.depth  = depth;
 		this.detail = detail;
 		this.scale  = scale;
 		// We will start with generating nodes for the edges of the main road to go on.
-		this.nodes.push(new node(this.psuedoRandomValue() * scale, this.psuedoRandomValue() * scale));
+		this.nodes.push(new node(0.5, 0.5));
 		for (let i = 0; i < detail; i ++) {
 			if (this.psuedoRandomValue() > 0.95) {
 				if (this.psuedoRandomValue() > 0.5) {
@@ -86,6 +98,21 @@ class city extends graph {
 					this.nodes.push(new_node);
 					
 				}
+			}
+		}
+	}
+	addBuildings () {
+		for (let i = 0; i < this.nodes.length; i ++) {
+			let nod = 0;
+			for (let h = 0; h < this.edges.length; h ++) {
+				if (this.edges[h].nodes[0] == this.nodes[i] || this.edges[h].nodes[1] == this.nodes[i]) {
+					nod ++;
+				}
+			}
+			if (nod == 1) {
+				this.buildings.push(new building(this.psuedoRandomValue() + 0.5, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5));
+				this.buildings.push(new building(this.psuedoRandomValue() + 0.5, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5));
+				this.buildings.push(new building(this.psuedoRandomValue() + 0.5, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5));
 			}
 		}
 	}
