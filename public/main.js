@@ -18,7 +18,7 @@ var w = 0.1;
 const seed = Math.random();
 console.log(`seed=${seed}`);
 const main = new city(seed);
-main.generate(4, 1, 20);
+main.generate_alg2(10, 3, 20);
 main.addBuildings();
 main.merge(200);
 camera.position.set(0, -main.scale / 2, 20);

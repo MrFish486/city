@@ -1,3 +1,28 @@
+sortindex = a => {
+	for (let i = 0; i < a.length; i ++) {
+		a[i] = [a[i], i];
+	}
+	a.sort((l, r) => {
+		return l[0] < r[0] ? -1 : 1;
+	});
+	a.s = [];
+	for (let j = 0; j < a.length; j ++) {
+		a.s.push(a[j][1]);
+		a[j] = a[j][0];
+	}
+	return a;
+}
+
+groupSort = (e, a) => {
+	let p = sortindex(JSON.parse(JSON.stringify(e)));
+	let aa = []
+	for (let i = 0; i < p.s.length; i ++) {
+		aa.push(a[p.s[i]]);
+	}
+	delete p.s;
+	return [p, aa];
+}
+
 class node {
 	constructor (x, y) {
 		this.x = x;
@@ -99,6 +124,32 @@ class city extends graph {
 					
 				}
 			}
+		}
+	}
+	generate_alg2 (nodes, connections_per, scale) {
+		let d = (x1, y1, x2, y2) => Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
+		for (let i = 0; i < nodes; i ++) {
+			this.nodes.push(new node(this.psuedoRandomValue() * scale, this.psuedoRandomValue() * scale));
+		}
+		for (let n = 0; n < nodes; n ++) {
+			let canidates = [];
+			let can_dists = [];
+			for (let i = 0; i < nodes; i ++) {
+				canidates.push(this.nodes[i]);
+			}
+			for (let i = 0; i < nodes; i ++) {
+				can_dists.push(d(this.nodes[i].x, this.nodes[i].y, this.nodes[j].x, this.nodes[j].y));
+			}
+			let out = groupSort(can_dists, canidates)[1].slice(1, connections_per + 1);
+			for (let i = 0; i < this.edges.length; i ++) {
+				for (let j = 0; j < out.length; j ++) {
+					// tmrw : add connections, if they exist, *pass*!
+				}
+			}
+		}
+		let sort_cans = groupSort(can_dists, canidates);
+		for (let i = 0; i < connects; i ++) {
+			this.edges.push(new edge(sort_cans[0][i + 1], sort_cans[i));
 		}
 	}
 	addBuildings () {
