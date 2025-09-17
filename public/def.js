@@ -37,12 +37,13 @@ class edge {
 }
 
 class building {
-	constructor (height, x, y, width, depth) {
+	constructor (height, x, y, width, depth, rotz) {
 		this.height = height;
 		this.x      = x;
 		this.y      = y;
 		this.width  = width;
 		this.depth  = depth;
+		this.rotz   = rotz;
 	}
 }
 
@@ -81,11 +82,12 @@ class graph {
 class city extends graph {
 	constructor (seed) {
 		super([], []);
-		this.nodes = [];
-		this.edges = [];
+		this.nodes     = [];
+		this.edges     = [];
 		this.buildings = [];
-		this.__seed = seed;
-		this.__grid = false;
+		this.__seed    = seed;
+		this.__grid    = false;
+		this.__grammarThreshold = 0.2;
 	}
 	generate (depth, detail, scale) {
 		this.depth  = depth;
@@ -125,11 +127,13 @@ class city extends graph {
 				}
 			}
 		}
+		this.addBuildings();
 	}
 	generate_alg2 (nodes, connections_per, scale) {
+		this.scale = scale;
 		let d = (x1, y1, x2, y2) => Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1));
 		for (let i = 0; i < nodes; i ++) {
-			this.nodes.push(new node(this.psuedoRandomValue() * scale, this.psuedoRandomValue() * scale));
+			this.nodes.push(new node((this.psuedoRandomValue() + 0.5) * scale, (this.psuedoRandomValue() + 0.5) * scale));
 		}
 		for (let n = 0; n < nodes; n ++) {
 			let canidates = [];
@@ -138,19 +142,22 @@ class city extends graph {
 				canidates.push(this.nodes[i]);
 			}
 			for (let i = 0; i < nodes; i ++) {
-				can_dists.push(d(this.nodes[i].x, this.nodes[i].y, this.nodes[j].x, this.nodes[j].y));
+				can_dists.push(d(this.nodes[i].x, this.nodes[i].y, this.nodes[n].x, this.nodes[n].y));
 			}
 			let out = groupSort(can_dists, canidates)[1].slice(1, connections_per + 1);
 			for (let i = 0; i < this.edges.length; i ++) {
 				for (let j = 0; j < out.length; j ++) {
 					// tmrw : add connections, if they exist, *pass*!
+					if ((this.edges[i].nodes[0] == out[j] && this.edges[i].nodes[1] == this.nodes[n]) || (this.edges[i].nodes[1] == out[j] && this.edges[i].nodes[0] == this.nodes[n])) {
+						out.slice(j, 1);
+					}
 				}
 			}
+			for (let i = 0; i < out.length; i ++) {
+				this.edges.push(new edge(this.nodes[n], out[i]));
+			}
 		}
-		let sort_cans = groupSort(can_dists, canidates);
-		for (let i = 0; i < connects; i ++) {
-			this.edges.push(new edge(sort_cans[0][i + 1], sort_cans[i));
-		}
+		this.addBuildings();
 	}
 	addBuildings () {
 		for (let i = 0; i < this.nodes.length; i ++) {
@@ -161,11 +168,60 @@ class city extends graph {
 				}
 			}
 			if (nod == 1) {
-				this.buildings.push(new building(this.psuedoRandomValue() + 0.5, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5));
-				this.buildings.push(new building(this.psuedoRandomValue() + 0.5, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5));
-				this.buildings.push(new building(this.psuedoRandomValue() + 0.5, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5));
+				this.buildings.push(new building(this.psuedoRandomValue() + 0.5, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue()));
+				this.buildings.push(new building(this.psuedoRandomValue() + 0.5, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue()));
+				this.buildings.push(new building(this.psuedoRandomValue() + 0.5, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue()));
 			}
 		}
+		for (let i = 0; i < this.nodes.length; i ++) {
+			if (this.psuedoRandomValue() > 0.4) {
+				this.buildings.push(new building((this.psuedoRandomValue() + 0.5) * 3, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue()));
+				this.buildings.push(new building((this.psuedoRandomValue() + 0.5) * 3, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue()));
+				this.buildings.push(new building((this.psuedoRandomValue() + 0.5) * 3, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue()))
+			}
+		}
+	}
+	addGrammaredBuildings (count) {
+		count = count || 10000;
+		let tests = [];
+		for (let i = 0; i < count; i ++) {
+			tests.push({x : (this.psuedoRandomValue() + 0.5) * this.scale, y : (this.psuedoRandomValue() + 0.5) * this.scale});
+		}
+		for (let i = 0; i < count; i ++) {
+			if (this.passesGrammar(tests[i])) {
+				this.buildings.push(new building((this.psuedoRandomValue() + 0.5) / 2, tests[i].x, tests[i].y, (this.psuedoRandomValue() + 0.5) / 2, (this.psuedoRandomValue() + 0.5) / 2, this.psuedoRandomValue()));
+			}
+		}
+	}
+	addGridGovernedGrammaredBuildings (h, w) {
+		let tests = [];
+		for (let x = 0; x < w; x ++) {
+			for (let y = 0; y < h; y ++) {
+				tests.push({x : (this.scale / w) * x, y : (this.scale / h) * y});
+			}
+		}
+		for (let i = 0; i < tests.length; i ++) {
+			if (this.passesGrammar(tests[i])) {
+				this.buildings.push(new building((this.psuedoRandomValue() + 0.5) / 2, tests[i].x, tests[i].y, this.scale / 70, this.scale / 70, 0));
+			}
+		}
+	}
+	passesGrammar (building_loc) {
+		let passes = [];
+		for (let i = 0; i < this.edges.length; i ++) {
+			let d = (p1, p2, x0, y0) => {
+				return ((Math.abs((p2.y - p1.y) * x0 -
+						(p2.x - p1.x) * y0 +
+						p2.x * p1.y -
+						p2.y * p1.x)) /
+					(Math.pow((Math.pow(p2.y - p1.y, 2) +
+						Math.pow(p2.x - p1.x, 2)),
+						0.5)));
+			}
+			
+			passes.push(d(this.edges[i].nodes[0], this.edges[i].nodes[1], building_loc.x, building_loc.y) > this.__grammarThreshold);
+		}
+		return passes.every(e => e);
 	}
 	psuedoRandomValue () {
 		this.__seed = 0 || this.__seed;

@@ -4,7 +4,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const scene = new three.Scene();
 const camera = new three.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
 
-
 const renderer = new three.WebGLRenderer({preserveDrawingBuffer : true});
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
@@ -18,9 +17,9 @@ var w = 0.1;
 const seed = Math.random();
 console.log(`seed=${seed}`);
 const main = new city(seed);
-main.generate_alg2(10, 3, 20);
-main.addBuildings();
-main.merge(200);
+main.generate_alg2(50, 3, 20);
+main.addGridGovernedGrammaredBuildings(100, 100);
+main.merge(2);
 camera.position.set(0, -main.scale / 2, 20);
 camera.lookAt(0,0,0);
 var lt = n => {
@@ -46,6 +45,17 @@ materials.building = [materials.building_side, materials.building_side, material
 
 const c = new OrbitControls(camera, renderer.domElement);
 
+c.keys = {
+	LEFT: 'ArrowLeft', //left arrow
+	UP: 'ArrowUp', // up arrow
+	RIGHT: 'ArrowRight', // right arrow
+	BOTTOM: 'ArrowDown' // down arrow
+}
+
+c.mouseButtons = {
+	LEFT: three.MOUSE.PAN
+}
+
 renderer.setAnimationLoop(() => {
 	/*if (movementDelta[0] != 0 || movementDelta[1] != 0) {
 		//camera.position.x += movementDelta[0] / 100;
@@ -66,14 +76,12 @@ var shape = new three.Mesh(
 
 scene.add(shape);*/
 
-var ground = new three.PlaneGeometry(main.scale * 2, main.scale * 2);
+var ground = new three.PlaneGeometry(main.scale, main.scale);
 
 scene.add(new three.Mesh(
 	ground,
 	materials.grass
 ));
-
-console.log(main);
 
 for (let i = 0; i < main.edges.length; i ++) {
 	var vertices = new Float32Array([
@@ -83,7 +91,7 @@ for (let i = 0; i < main.edges.length; i ++) {
 	var vertices = [
 		new three.Vector3(main.edges[i].nodes[0].x - main.scale / 2, main.edges[i].nodes[0].y - main.scale / 2, 0),
 		new three.Vector3(main.edges[i].nodes[1].x - main.scale / 2, main.edges[i].nodes[1].y - main.scale / 2, 0)
-	]
+	];
 	var geom = new three.TubeGeometry(
 		new three.CatmullRomCurve3(vertices),
 		1,
@@ -116,6 +124,7 @@ for (let i = 0; i < main.buildings.length; i ++) {
 	);
 	scene.add(g);
 	g.position.set(main.buildings[i].x - main.scale / 2, main.buildings[i].y - main.scale / 2, main.buildings[i].height / 2 || w);
+	g.rotation.set(0, 0, Math.PI * 2 * 0.5 * main.buildings[i].rotz);
 }
 
 /*document.onclick = async () => {
