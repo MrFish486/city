@@ -35,7 +35,8 @@ const materials = {
 	building_top : new three.MeshBasicMaterial({map: lt("/textures/building_top.jpg")}),
 	asphalt : new three.MeshBasicMaterial({map: new three.TextureLoader().load("/textures/asphalt.jpg", e => [e.repeat.set(w, w), e.wrapS = three.RepeatWrapping, e.wrapT = three.RepeatWrapping])}),
 	skyboxtop : new three.MeshBasicMaterial({map: lt("/textures/skybox_top.jpg")}),
-	skybox_side : new three.MeshBasicMaterial({map: lt("/textures/skybox_side.jpg")})
+	skybox_side : new three.MeshBasicMaterial({map: lt("/textures/skybox_side.jpg")}),
+	tree : new three.MeshBasicMaterial({map: lt("/textures/tree.jpg")})
 }
 
 materials.building = [materials.building_side, materials.building_side, materials.building_side, materials.building_side, materials.building_top, materials.building_top];
@@ -53,7 +54,8 @@ c.keys = {
 }
 
 c.mouseButtons = {
-	LEFT: three.MOUSE.PAN
+	LEFT: three.MOUSE.PAN,
+	RIGHT: three.MOUSE.ROTATE
 }
 
 renderer.setAnimationLoop(() => {
@@ -114,7 +116,7 @@ for (let i = 0; i < main.nodes.length; i ++) {
 		materials.asphalt
 	);
 	scene.add(g);
-	g.position.set(main.nodes[i].x - main.scale / 2, main.nodes[i].y - main.scale / 2, 0.001);
+	g.position.set(main.nodes[i].x - main.scale / 2, main.nodes[i].y - main.scale / 2, 0.002);
 }
 
 for (let i = 0; i < main.buildings.length; i ++) {
@@ -124,7 +126,17 @@ for (let i = 0; i < main.buildings.length; i ++) {
 	);
 	scene.add(g);
 	g.position.set(main.buildings[i].x - main.scale / 2, main.buildings[i].y - main.scale / 2, main.buildings[i].height / 2 || w);
-	g.rotation.set(0, 0, Math.PI * 2 * 0.5 * main.buildings[i].rotz);
+	g.rotation.set(0, 0, Math.PI * main.buildings[i].rotz);
+}
+
+for (let i = 0; i < main.trees.length; i ++) {
+	let g = new three.Mesh (
+		new three.ConeGeometry(main.trees[i].radius, main.trees[i].height, 20, 20),
+		materials.tree
+	);
+	scene.add(g);
+	g.position.set(main.trees[i].x - main.scale / 2, main.trees[i].y - main.scale / 2, main.trees[i].height / 2 || w);
+	g.rotation.set(Math.PI / 2, 0, Math.PI * main.trees[i].rotz);
 }
 
 /*document.onclick = async () => {

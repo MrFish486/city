@@ -46,6 +46,15 @@ class building {
 		this.rotz   = rotz;
 	}
 }
+class tree {
+	constructor (height, x, y, radius, rotz) {
+		this.height = height;
+		this.x      = x;
+		this.y      = y;
+		this.radius = radius;
+		this.rotz   = rotz;
+	}
+}
 
 class graph {
 	constuctor (nodes, edges) {
@@ -85,6 +94,7 @@ class city extends graph {
 		this.nodes     = [];
 		this.edges     = [];
 		this.buildings = [];
+		this.trees     = [];
 		this.__seed    = seed;
 		this.__grid    = false;
 		this.__grammarThreshold = 0.2;
@@ -147,7 +157,6 @@ class city extends graph {
 			let out = groupSort(can_dists, canidates)[1].slice(1, connections_per + 1);
 			for (let i = 0; i < this.edges.length; i ++) {
 				for (let j = 0; j < out.length; j ++) {
-					// tmrw : add connections, if they exist, *pass*!
 					if ((this.edges[i].nodes[0] == out[j] && this.edges[i].nodes[1] == this.nodes[n]) || (this.edges[i].nodes[1] == out[j] && this.edges[i].nodes[0] == this.nodes[n])) {
 						out.slice(j, 1);
 					}
@@ -202,23 +211,35 @@ class city extends graph {
 		}
 		for (let i = 0; i < tests.length; i ++) {
 			if (this.passesGrammar(tests[i])) {
-				this.buildings.push(new building((this.psuedoRandomValue() + 0.5) / 2, tests[i].x, tests[i].y, this.scale / 70, this.scale / 70, 0));
+				this.buildings.push(new building(this.scale / 70 /*(this.psuedoRandomValue() + 0.5) / 2*/, tests[i].x, tests[i].y, this.scale / 70, this.scale / 70, 0));
+			} else if (this.psuedoRandomValue() > 0.49) {
+				this.trees.push(new tree(this.scale / 70, tests[i].x, tests[i].y, this.scale / 140, 0));
 			}
 		}
 	}
 	passesGrammar (building_loc) {
+		let sqr = (x) => x * x
+		let dist2 = (v, w) => sqr(v.x - w.x) + sqr(v.y - w.y)
+		let distToSegmentSquared = (p, v, w) => {
+			let l2 = dist2(v, w);
+			if (l2 == 0) return dist2(p, v);
+			let t = ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2;
+			t = Math.max(0, Math.min(1, t));
+			return dist2(p, {x: v.x + t * (w.x - v.x), y: v.y + t * (w.y - v.y)});
+		}
+		let distToSegment = (p, v, w) => Math.sqrt(distToSegmentSquared(p, v, w));
 		let passes = [];
+		let d = (p1, p2, x0, y0) => {
+			return ((Math.abs((p2.y - p1.y) * x0 -
+					(p2.x - p1.x) * y0 +
+					p2.x * p1.y -
+					p2.y * p1.x)) /
+				(Math.pow((Math.pow(p2.y - p1.y, 2) +
+					Math.pow(p2.x - p1.x, 2)),
+					0.5)));
+		};
 		for (let i = 0; i < this.edges.length; i ++) {
-			let d = (p1, p2, x0, y0) => {
-				return ((Math.abs((p2.y - p1.y) * x0 -
-						(p2.x - p1.x) * y0 +
-						p2.x * p1.y -
-						p2.y * p1.x)) /
-					(Math.pow((Math.pow(p2.y - p1.y, 2) +
-						Math.pow(p2.x - p1.x, 2)),
-						0.5)));
-			}
-			
+			//passes.push(distToSegment(this.edges[i].nodes[0], this.edges[i].nodes[1], {x : building_loc.x, y : building_loc.y}) > this.__grammarThreshold);
 			passes.push(d(this.edges[i].nodes[0], this.edges[i].nodes[1], building_loc.x, building_loc.y) > this.__grammarThreshold);
 		}
 		return passes.every(e => e);
