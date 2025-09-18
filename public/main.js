@@ -18,7 +18,7 @@ const seed = Math.random();
 console.log(`seed=${seed}`);
 const main = new city(seed);
 main.generate_alg2(50, 3, 20);
-main.addGridGovernedGrammaredBuildings(100, 100);
+main.addGrammaredBuildings(10000);
 main.merge(2);
 camera.position.set(0, -main.scale / 2, 20);
 camera.lookAt(0,0,0);
@@ -36,7 +36,8 @@ const materials = {
 	asphalt : new three.MeshBasicMaterial({map: new three.TextureLoader().load("/textures/asphalt.jpg", e => [e.repeat.set(w, w), e.wrapS = three.RepeatWrapping, e.wrapT = three.RepeatWrapping])}),
 	skyboxtop : new three.MeshBasicMaterial({map: lt("/textures/skybox_top.jpg")}),
 	skybox_side : new three.MeshBasicMaterial({map: lt("/textures/skybox_side.jpg")}),
-	tree : new three.MeshBasicMaterial({map: lt("/textures/tree.jpg")})
+	tree : new three.MeshBasicMaterial({map: lt("/textures/tree.jpg")}),
+	foundation : new three.MeshBasicMaterial({map: lt("/textures/foundation.jpg")})
 }
 
 materials.building = [materials.building_side, materials.building_side, materials.building_side, materials.building_side, materials.building_top, materials.building_top];
@@ -124,9 +125,16 @@ for (let i = 0; i < main.buildings.length; i ++) {
 		new three.BoxGeometry(main.buildings[i].width || w * 2, main.buildings[i].depth || w * 2, main.buildings[i].height || w * 2),
 		materials.building
 	);
+	let f = new three.Mesh (
+		new three.BoxGeometry(main.buildings[i].width + w || w + (w * 2), main.buildings[i].depth + w || w + (w * 2), w),
+		materials.foundation
+	);
+	scene.add(f);
 	scene.add(g);
 	g.position.set(main.buildings[i].x - main.scale / 2, main.buildings[i].y - main.scale / 2, main.buildings[i].height / 2 || w);
 	g.rotation.set(0, 0, Math.PI * main.buildings[i].rotz);
+	f.position.set(main.buildings[i].x - main.scale / 2, main.buildings[i].y - main.scale / 2, 0);
+	f.rotation.set(0, 0, Math.PI * main.buildings[i].rotz);
 }
 
 for (let i = 0; i < main.trees.length; i ++) {
@@ -136,7 +144,7 @@ for (let i = 0; i < main.trees.length; i ++) {
 	);
 	scene.add(g);
 	g.position.set(main.trees[i].x - main.scale / 2, main.trees[i].y - main.scale / 2, main.trees[i].height / 2 || w);
-	g.rotation.set(Math.PI / 2, 0, Math.PI * main.trees[i].rotz);
+	g.rotation.set(Math.PI / 2, Math.PI * main.trees[i].rotz, 0 );
 }
 
 /*document.onclick = async () => {
