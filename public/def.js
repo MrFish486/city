@@ -37,13 +37,14 @@ class edge {
 }
 
 class building {
-	constructor (height, x, y, width, depth, rotz) {
+	constructor (height, x, y, width, depth, rotz, wood) {
 		this.height = height;
 		this.x      = x;
 		this.y      = y;
 		this.width  = width;
 		this.depth  = depth;
 		this.rotz   = rotz;
+		this.wood   = wood || false;
 	}
 }
 class tree {
@@ -177,16 +178,16 @@ class city extends graph {
 				}
 			}
 			if (nod == 1) {
-				this.buildings.push(new building(this.psuedoRandomValue() + 0.5, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue()));
-				this.buildings.push(new building(this.psuedoRandomValue() + 0.5, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue()));
-				this.buildings.push(new building(this.psuedoRandomValue() + 0.5, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue()));
+				this.buildings.push(new building(this.psuedoRandomValue() + 0.5, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue(), false));
+				this.buildings.push(new building(this.psuedoRandomValue() + 0.5, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue(), false));
+				this.buildings.push(new building(this.psuedoRandomValue() + 0.5, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue(), false));
 			}
 		}
 		for (let i = 0; i < this.nodes.length; i ++) {
 			if (this.psuedoRandomValue() > 0.4) {
-				this.buildings.push(new building((this.psuedoRandomValue() + 0.5) * 3, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue()));
-				this.buildings.push(new building((this.psuedoRandomValue() + 0.5) * 3, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue()));
-				this.buildings.push(new building((this.psuedoRandomValue() + 0.5) * 3, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue()))
+				this.buildings.push(new building((this.psuedoRandomValue() + 0.5) * 3, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue(), false));
+				this.buildings.push(new building((this.psuedoRandomValue() + 0.5) * 3, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue(), false));
+				this.buildings.push(new building((this.psuedoRandomValue() + 0.5) * 3, this.nodes[i].x, this.nodes[i].y, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue() + 0.5, this.psuedoRandomValue(), false));
 			}
 		}
 	}
@@ -198,7 +199,7 @@ class city extends graph {
 		}
 		for (let i = 0; i < count; i ++) {
 			if (this.passesGrammar(tests[i])) {
-				this.buildings.push(new building((this.psuedoRandomValue() + 0.5) / 2, tests[i].x, tests[i].y, (this.psuedoRandomValue() + 0.5) / 2, (this.psuedoRandomValue() + 0.5) / 2, this.psuedoRandomValue()));
+				this.buildings.push(new building((this.psuedoRandomValue() + 1) / 2, tests[i].x, tests[i].y, (this.psuedoRandomValue() + 1) / 2, (this.psuedoRandomValue() + 1) / 2, this.psuedoRandomValue(), this.psuedoRandomValue() > 0.45));
 			} else if (this.psuedoRandomValue() > 0.49) {
 				this.trees.push(new tree(this.psuedoRandomValue() + 0.5, tests[i].x, tests[i].y, (this.psuedoRandomValue() + 0.5) / 2, this.psuedoRandomValue()));
 			}
@@ -206,6 +207,7 @@ class city extends graph {
 	}
 	addGridGovernedGrammaredBuildings (h, w) {
 		let tests = [];
+		let s = (h + w) / 2;
 		for (let x = 0; x < w; x ++) {
 			for (let y = 0; y < h; y ++) {
 				tests.push({x : (this.scale / w) * x, y : (this.scale / h) * y});
@@ -214,9 +216,9 @@ class city extends graph {
 		for (let i = 0; i < tests.length; i ++) {
 			if (this.passesGrammar(tests[i])) {
 				if (this.psuedoRandomValue() > -0.4) {
-					this.buildings.push(new building(this.scale / 70 /*(this.psuedoRandomValue() + 0.5) / 2*/, tests[i].x, tests[i].y, this.scale / 100, this.scale / 100, 0));
+					this.buildings.push(new building(this.scale / (0.4 * s) /*(this.psuedoRandomValue() + 0.5) / 2*/, tests[i].x, tests[i].y, this.scale / s, this.scale / s, 0, this.psuedoRandomValue() > 0.45));
 				} else {
-					this.trees.push(new tree(this.scale / 70, tests[i].x, tests[i].y, this.scale / 140, 0));
+					this.trees.push(new tree(this.scale / (0.4 * s), tests[i].x, tests[i].y, this.scale / (1.5 * s), 0));
 				}
 			}
 		}

@@ -18,7 +18,7 @@ const seed = Math.random();
 console.log(`seed=${seed}`);
 const main = new city(seed);
 main.generate_alg2(50, 3, 20);
-main.addGrammaredBuildings(10000);
+main.addGridGovernedGrammaredBuildings(100, 100);
 main.merge(2);
 camera.position.set(0, -main.scale / 2, 20);
 camera.lookAt(0,0,0);
@@ -37,13 +37,13 @@ const materials = {
 	skyboxtop : new three.MeshBasicMaterial({map: lt("/textures/skybox_top.jpg")}),
 	skybox_side : new three.MeshBasicMaterial({map: lt("/textures/skybox_side.jpg")}),
 	tree : new three.MeshBasicMaterial({map: lt("/textures/tree.jpg")}),
-	foundation : new three.MeshBasicMaterial({map: lt("/textures/foundation.jpg")})
+	foundation : new three.MeshBasicMaterial({map: lt("/textures/foundation.jpg")}),
+	building_side_wood : new three.MeshBasicMaterial({map: lt("/textures/building_side_wood.jpg")}),
+	building_top_wood : new three.MeshBasicMaterial({map: lt("/textures/building_top_wood.jpg")})
 }
 
 materials.building = [materials.building_side, materials.building_side, materials.building_side, materials.building_side, materials.building_top, materials.building_top];
-
-//var movementDelta = [0, 0];
-//var mouseDown = false;
+materials.building_wood = [materials.building_side_wood, materials.building_side_wood, materials.building_side_wood, materials.building_side_wood, materials.building_top_wood, materials.building_top_wood];
 
 const c = new OrbitControls(camera, renderer.domElement);
 
@@ -60,24 +60,9 @@ c.mouseButtons = {
 }
 
 renderer.setAnimationLoop(() => {
-	/*if (movementDelta[0] != 0 || movementDelta[1] != 0) {
-		//camera.position.x += movementDelta[0] / 100;
-		camera.position.z += movementDelta[1] / 100;
-		camera.lookAt(0,0,0); 
-		movementDelta = [0, 0];
-	}*/
 	c.update();
 	renderer.render(scene, camera);
 });
-
-
-/*var mat = new three.MeshStandardMaterial({color: 0x331212, roughness: 0.6, metalness: 0.1});
-var shape = new three.Mesh(
-	new three.SphereGeometry(3, 10, 10),
-	mat
-);
-
-scene.add(shape);*/
 
 var ground = new three.PlaneGeometry(main.scale, main.scale);
 
@@ -123,7 +108,7 @@ for (let i = 0; i < main.nodes.length; i ++) {
 for (let i = 0; i < main.buildings.length; i ++) {
 	let g = new three.Mesh (
 		new three.BoxGeometry(main.buildings[i].width || w * 2, main.buildings[i].depth || w * 2, main.buildings[i].height || w * 2),
-		materials.building
+		main.buildings[i].wood ? materials.building_wood : materials.building
 	);
 	let f = new three.Mesh (
 		new three.BoxGeometry(main.buildings[i].width + w || w + (w * 2), main.buildings[i].depth + w || w + (w * 2), w),
@@ -147,27 +132,15 @@ for (let i = 0; i < main.trees.length; i ++) {
 	g.rotation.set(Math.PI / 2, Math.PI * main.trees[i].rotz, 0 );
 }
 
-/*document.onclick = async () => {
-	document.body.requestPointerLock();
-}
-document.onmousemove = e => {
-	if (mouseDown) {
-		movementDelta = [e.movementX, e.movementY];
-	}
-}
-
-document.onmousedown = () => {
-	mouseDown = true;
-}
-
-document.onmouseup = () => {
-	mouseDown = false;
-}*/
-
 document.onkeydown = e => {
 	if (e.keyCode == 83) {
-		console.log(renderer.domElement);
-		window.open(document.all[9].toDataUrl("image/png"));
+		let o = renderer.domElement.toDataURL("image/png");
+		let d = document.createElement("a");
+		d.href = o;
+		d.download = "city.png";
+		d.click();
+	} else if (e.keyCode == 68) {
+		console.log(camera.up.set(0, 0, 1));
 	}
 }
 
