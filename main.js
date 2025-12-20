@@ -148,12 +148,12 @@ renderer.render(scene, camera);
 
 var loader = new three.CubeTextureLoader();
 var texture = loader.load([
-	"/textures/skybox_top.jpg",
-	"/textures/skybox_top.jpg",
-	"/textures/skybox_top.jpg",
-	"/textures/skybox_top.jpg",
-	"/textures/skybox_top.jpg",
-	"/textures/skybox_top.jpg"
+	"textures/skybox_top.jpg",
+	"textures/skybox_top.jpg",
+	"textures/skybox_top.jpg",
+	"textures/skybox_top.jpg",
+	"textures/skybox_top.jpg",
+	"textures/skybox_top.jpg"
 ]);
 
 scene.background = texture;
