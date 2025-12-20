@@ -30,16 +30,16 @@ var lt = n => {
 }
 const materials = {
 	grey : new three.MeshStandardMaterial({color: 0x707070, roughness: 0.2}),
-	grass : new three.MeshBasicMaterial({map: new three.TextureLoader().load("/city/textures/grass.jpg")}),
-	building_side : new three.MeshBasicMaterial({map: lt("/city/textures/building_side.jpg")}),
-	building_top : new three.MeshBasicMaterial({map: lt("/city/textures/building_top.jpg")}),
-	asphalt : new three.MeshBasicMaterial({map: new three.TextureLoader().load("/city/textures/asphalt.jpg", e => [e.repeat.set(w, w), e.wrapS = three.RepeatWrapping, e.wrapT = three.RepeatWrapping])}),
-	skyboxtop : new three.MeshBasicMaterial({map: lt("/city/textures/skybox_top.jpg")}),
-	skybox_side : new three.MeshBasicMaterial({map: lt("/city/textures/skybox_side.jpg")}),
-	tree : new three.MeshBasicMaterial({map: lt("/city/textures/tree.jpg")}),
-	foundation : new three.MeshBasicMaterial({map: lt("/city/textures/foundation.jpg")}),
-	building_side_wood : new three.MeshBasicMaterial({map: lt("/city/textures/building_side_wood.jpg")}),
-	building_top_wood : new three.MeshBasicMaterial({map: lt("/city/textures/building_top_wood.jpg")})
+	grass : new three.MeshBasicMaterial({map: new three.TextureLoader().load("textures/grass.jpg")}),
+	building_side : new three.MeshBasicMaterial({map: lt("textures/building_side.jpg")}),
+	building_top : new three.MeshBasicMaterial({map: lt("textures/building_top.jpg")}),
+	asphalt : new three.MeshBasicMaterial({map: new three.TextureLoader().load("textures/asphalt.jpg", e => [e.repeat.set(w, w), e.wrapS = three.RepeatWrapping, e.wrapT = three.RepeatWrapping])}),
+	skyboxtop : new three.MeshBasicMaterial({map: lt("textures/skybox_top.jpg")}),
+	skybox_side : new three.MeshBasicMaterial({map: lt("textures/skybox_side.jpg")}),
+	tree : new three.MeshBasicMaterial({map: lt("textures/tree.jpg")}),
+	foundation : new three.MeshBasicMaterial({map: lt("textures/foundation.jpg")}),
+	building_side_wood : new three.MeshBasicMaterial({map: lt("textures/building_side_wood.jpg")}),
+	building_top_wood : new three.MeshBasicMaterial({map: lt("textures/building_top_wood.jpg")})
 }
 
 materials.building = [materials.building_side, materials.building_side, materials.building_side, materials.building_side, materials.building_top, materials.building_top];
